@@ -865,5 +865,16 @@
     "note" : "",
     "trackID" : "albany_greenway_1m",
     "updatedAt" : "2026-05-03T12:39:56Z"
+  },
+  {
+    "createdAt" : "2026-05-04T01:14:05Z",
+    "date" : "2026-05-04T01:13:52Z",
+    "elapsedSeconds" : 4610,
+    "id" : "FB15FA56-1225-4B6D-8101-7387927FB7D8",
+    "laps" : 39,
+    "note" : "",
+    "source" : "manual",
+    "trackID" : "albany_greenway_1m",
+    "updatedAt" : "2026-05-04T01:14:05Z"
   }
 ]
