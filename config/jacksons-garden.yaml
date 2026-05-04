@@ -58,6 +58,8 @@ sources:
     page: https://gis.ny.gov/elevation
     latest_dem_service: https://elevation.its.ny.gov/arcgis/rest/services/Latest_DEM/ImageServer
     latest_collections_layer: https://elevation.its.ny.gov/arcgis/rest/services/indexes/Latest_LiDAR_Collections/FeatureServer/0
+    las_indexes: https://elevation.its.ny.gov/arcgis/rest/services/LAS_Indexes/FeatureServer
+    dem_indexes: https://elevation.its.ny.gov/arcgis/rest/services/Dem_Indexes/FeatureServer
   nys_streets:
     page: https://gis.ny.gov/streets-addresses
     feature_layer: https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Streets/FeatureServer/0

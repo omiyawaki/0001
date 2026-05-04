@@ -24,6 +24,13 @@ DEFAULT_RAW_TRACK = PROJECT_ROOT / "geometry" / "jacksons-garden" / "fitbit-raw-
 DEFAULT_COMPLETE_LAPS = PROJECT_ROOT / "geometry" / "jacksons-garden" / "fitbit-complete-laps.geojson"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "build" / "jacksons-garden-viewer"
 DEFAULT_DOWNLOADED_ORTHO = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "schenectady-2024-download-crop.png"
+DEFAULT_FEMA_DEM_HILLSHADE = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "fema-2019-dem-hillshade.png"
+DEFAULT_FEMA_DEM_SLOPE = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "fema-2019-dem-slope.png"
+DEFAULT_FEMA_LAS_RELIEF = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "fema-2019-las-local-relief.png"
+DEFAULT_FEMA_LAS_ELEVATION = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "fema-2019-las-ground-elevation.png"
+DEFAULT_FEMA_LAS_INTENSITY = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "fema-2019-las-intensity.png"
+DEFAULT_FEMA_LAS_DENSITY = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "fema-2019-las-density.png"
+DEFAULT_FEMA_LAS_GRADIENT = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "fema-2019-las-elevation-gradient.png"
 
 
 def load_json(path: Path) -> Any:
@@ -125,8 +132,26 @@ def image_size(path: Path) -> list[int]:
         return [int(image.width), int(image.height)]
 
 
-def copy_layer_assets(layers: dict[str, Any], output_dir: Path, downloaded_ortho: Path | None) -> tuple[dict[str, str], dict[str, list[int]]]:
-    for stale_name in ["ortho.png", "orthoDownload.png", "orthoMapServer.png", "demHillshade.png", "demSlope.png"]:
+def copy_layer_assets(
+    layers: dict[str, Any],
+    output_dir: Path,
+    downloaded_ortho: Path | None,
+    optional_layers: dict[str, Path],
+) -> tuple[dict[str, str], dict[str, list[int]]]:
+    for stale_name in [
+        "ortho.png",
+        "orthoDownload.png",
+        "orthoMapServer.png",
+        "demHillshade.png",
+        "demSlope.png",
+        "femaDemHillshade.png",
+        "femaDemSlope.png",
+        "femaLasRelief.png",
+        "femaLasElevation.png",
+        "femaLasIntensity.png",
+        "femaLasDensity.png",
+        "femaLasGradient.png",
+    ]:
         stale_path = output_dir / stale_name
         if stale_path.exists():
             stale_path.unlink()
@@ -139,6 +164,9 @@ def copy_layer_assets(layers: dict[str, Any], output_dir: Path, downloaded_ortho
         assets["ortho"] = Path(layers["ortho"]["path"])
     assets["demHillshade"] = Path(layers["dem"]["hillshade_png"])
     assets["demSlope"] = Path(layers["dem"]["slope_png"])
+    for key, source in optional_layers.items():
+        if source.exists():
+            assets[key] = source
 
     copied: dict[str, str] = {}
     sizes: dict[str, list[int]] = {}
@@ -491,6 +519,13 @@ def main() -> None:
     parser.add_argument("--raw-track", type=Path, default=DEFAULT_RAW_TRACK)
     parser.add_argument("--complete-laps", type=Path, default=DEFAULT_COMPLETE_LAPS)
     parser.add_argument("--downloaded-ortho-png", type=Path, default=DEFAULT_DOWNLOADED_ORTHO)
+    parser.add_argument("--fema-dem-hillshade", type=Path, default=DEFAULT_FEMA_DEM_HILLSHADE)
+    parser.add_argument("--fema-dem-slope", type=Path, default=DEFAULT_FEMA_DEM_SLOPE)
+    parser.add_argument("--fema-las-relief", type=Path, default=DEFAULT_FEMA_LAS_RELIEF)
+    parser.add_argument("--fema-las-elevation", type=Path, default=DEFAULT_FEMA_LAS_ELEVATION)
+    parser.add_argument("--fema-las-intensity", type=Path, default=DEFAULT_FEMA_LAS_INTENSITY)
+    parser.add_argument("--fema-las-density", type=Path, default=DEFAULT_FEMA_LAS_DENSITY)
+    parser.add_argument("--fema-las-gradient", type=Path, default=DEFAULT_FEMA_LAS_GRADIENT)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     args = parser.parse_args()
 
@@ -502,7 +537,16 @@ def main() -> None:
     bbox = layers["crop"]["bbox_epsg3857"]
     transformer = Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    assets, asset_sizes = copy_layer_assets(layers, args.output_dir, args.downloaded_ortho_png)
+    optional_layers = {
+        "femaDemHillshade": args.fema_dem_hillshade,
+        "femaDemSlope": args.fema_dem_slope,
+        "femaLasRelief": args.fema_las_relief,
+        "femaLasElevation": args.fema_las_elevation,
+        "femaLasIntensity": args.fema_las_intensity,
+        "femaLasDensity": args.fema_las_density,
+        "femaLasGradient": args.fema_las_gradient,
+    }
+    assets, asset_sizes = copy_layer_assets(layers, args.output_dir, args.downloaded_ortho_png, optional_layers)
 
     overlays: list[dict[str, Any]] = []
     overlays.append(
@@ -595,6 +639,18 @@ def main() -> None:
             {"id": "demSlope", "label": "DEM slope", "src": assets["demSlope"], "size": asset_sizes["demSlope"]},
         ]
     )
+    optional_layer_labels = {
+        "femaDemHillshade": "FEMA 2019 DEM hillshade",
+        "femaDemSlope": "FEMA 2019 DEM slope",
+        "femaLasRelief": "FEMA 2019 LAS local relief",
+        "femaLasElevation": "FEMA 2019 LAS ground elevation",
+        "femaLasIntensity": "FEMA 2019 LAS intensity",
+        "femaLasDensity": "FEMA 2019 LAS density",
+        "femaLasGradient": "FEMA 2019 LAS elevation gradient",
+    }
+    for key, label in optional_layer_labels.items():
+        if key in assets:
+            layer_rows.append({"id": key, "label": label, "src": assets[key], "size": asset_sizes[key]})
     reference_size = layer_rows[0]["size"]
     bbox_width = float(bbox[2] - bbox[0])
     bbox_height = float(bbox[3] - bbox[1])

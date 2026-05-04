@@ -30,8 +30,9 @@ service. The source query also checks the NYS ortho tile index at the site
 coordinate. At this point, the newest/highest public NYS ortho tile hit is
 `ind24e_one_ft_4bd`, so the 2024 source imagery is 1 ft/pixel rather than the
 half-foot imagery available in some other NYS areas. The latest LiDAR index
-reports both `Capital District 2008` and `FEMA 2019`; `Latest_DEM` is used as a
-scriptable DEM source for review.
+reports both `Capital District 2008` and `FEMA 2019`; the tile-level LAS and
+DEM indexes identify FEMA 2019 tile `18TWN865400` as the best LiDAR source at
+this site.
 
 ## Imagery And DEM Crops
 
@@ -78,6 +79,69 @@ scripts/extract_downloaded_ortho_crop.py \
 The current crop is extracted from tile
 `e_06451452_12_22500_4bd_2024.jp2`, with a 1 ft source pixel size in
 `EPSG:6537`.
+
+## LiDAR And Elevation
+
+The current best LiDAR source is the FEMA 2019 collection:
+
+- Collection: `FEMA 2019`
+- Nominal point spacing: `0.7 m`
+- Direct LAS tile:
+  `https://gisdata.ny.gov/elevation/LIDAR/FEMA_2019/Schenectady/18TWN865400.las`
+- Direct 1 m bare-earth DEM tile:
+  `https://gisdata.ny.gov/elevation/DEM/FEMA_2019_DEM/Schenectady/18TWN865400.tif`
+- LAS index layer:
+  `https://elevation.its.ny.gov/arcgis/rest/services/LAS_Indexes/FeatureServer/7`
+- DEM index layer:
+  `https://elevation.its.ny.gov/arcgis/rest/services/Dem_Indexes/FeatureServer/2`
+
+The older intersecting alternative is `Capital District 2008`, with `1.3 m`
+position spacing and a 2 m DEM. FEMA 2019 is newer and denser, so it is the
+review source to use.
+
+Download the FEMA 2019 tiles:
+
+```bash
+mkdir -p data/raw/lidar/fema_2019/schenectady
+curl -L -o data/raw/lidar/fema_2019/schenectady/18TWN865400.tif \
+  https://gisdata.ny.gov/elevation/DEM/FEMA_2019_DEM/Schenectady/18TWN865400.tif
+curl -L -o data/raw/lidar/fema_2019/schenectady/18TWN865400.las \
+  https://gisdata.ny.gov/elevation/LIDAR/FEMA_2019/Schenectady/18TWN865400.las
+```
+
+Then extract the shared viewer crop and LAS-derived layers:
+
+```bash
+scripts/extract_jacksons_garden_lidar.py
+```
+
+Outputs:
+
+```text
+data/interim/jacksons-garden/fema-2019-dem-crop.tif
+data/interim/jacksons-garden/fema-2019-las-crop.npz
+build/jacksons-garden-layers/fema-2019-dem-hillshade.png
+build/jacksons-garden-layers/fema-2019-dem-slope.png
+build/jacksons-garden-layers/fema-2019-las-density.png
+build/jacksons-garden-layers/fema-2019-las-ground-elevation.png
+build/jacksons-garden-layers/fema-2019-las-elevation-gradient.png
+build/jacksons-garden-layers/fema-2019-las-intensity.png
+build/jacksons-garden-layers/fema-2019-las-local-relief.png
+build/jacksons-garden-layers/fema-2019-las-diagnostic.png
+build/jacksons-garden-layers/fema-2019-lidar.json
+```
+
+Current LAS crop summary:
+
+- Cropped points: `747,050`
+- Ground-classified points: `185,855`
+- Ground source for elevation layers: `classification 2 ground`
+- 0.5 m review grid ground-filled cell fraction: `0.265`
+- Classes present: unclassified, ground, low point/noise, high noise
+
+The LAS point cloud is the higher-quality independent elevation source. The 1 m
+DEM is useful terrain context, while the LAS-derived local relief, intensity,
+and density layers are better for visually checking path/edge structure.
 
 ## Fitbit GPS Track
 
@@ -146,6 +210,9 @@ The viewer includes:
 - 2024 NYS map-export orthoimagery as a comparison layer.
 - 1 m DEM hillshade.
 - 1 m DEM slope.
+- FEMA 2019 direct DEM hillshade and slope.
+- FEMA 2019 LAS local relief, ground elevation, elevation gradient, intensity,
+  and density.
 - Raw Fitbit GPS trace.
 - All 32 complete-lap raw segments.
 - Median/mean stacked candidate geometries.
