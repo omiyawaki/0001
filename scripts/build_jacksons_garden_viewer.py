@@ -22,6 +22,7 @@ DEFAULT_SUMMARY = PROJECT_ROOT / "build" / "fitbit-jacksons-garden" / "jacksons-
 DEFAULT_CANDIDATES = PROJECT_ROOT / "geometry" / "jacksons-garden" / "fitbit-loop-candidates.geojson"
 DEFAULT_RAW_TRACK = PROJECT_ROOT / "geometry" / "jacksons-garden" / "fitbit-raw-track.geojson"
 DEFAULT_COMPLETE_LAPS = PROJECT_ROOT / "geometry" / "jacksons-garden" / "fitbit-complete-laps.geojson"
+DEFAULT_APPLE_HEALTH_CANDIDATES = PROJECT_ROOT / "build" / "apple-health" / "apple-health-jacksons-garden-candidates.geojson"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "build" / "jacksons-garden-viewer"
 DEFAULT_DOWNLOADED_ORTHO = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "schenectady-2024-download-crop.png"
 DEFAULT_FEMA_DEM_HILLSHADE = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "fema-2019-dem-hillshade.png"
@@ -518,6 +519,7 @@ def main() -> None:
     parser.add_argument("--candidates", type=Path, default=DEFAULT_CANDIDATES)
     parser.add_argument("--raw-track", type=Path, default=DEFAULT_RAW_TRACK)
     parser.add_argument("--complete-laps", type=Path, default=DEFAULT_COMPLETE_LAPS)
+    parser.add_argument("--apple-health-candidates", type=Path, default=DEFAULT_APPLE_HEALTH_CANDIDATES)
     parser.add_argument("--downloaded-ortho-png", type=Path, default=DEFAULT_DOWNLOADED_ORTHO)
     parser.add_argument("--fema-dem-hillshade", type=Path, default=DEFAULT_FEMA_DEM_HILLSHADE)
     parser.add_argument("--fema-dem-slope", type=Path, default=DEFAULT_FEMA_DEM_SLOPE)
@@ -534,6 +536,7 @@ def main() -> None:
     candidates = load_json(args.candidates)
     raw_track = load_json(args.raw_track)
     complete_laps = load_json(args.complete_laps)
+    apple_health_candidates = load_json(args.apple_health_candidates) if args.apple_health_candidates.exists() else None
     bbox = layers["crop"]["bbox_epsg3857"]
     transformer = Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -573,6 +576,23 @@ def main() -> None:
             "segments": [segment for feature in complete_laps["features"] for segment in line_segments(feature, transformer, bbox)],
         }
     )
+    if apple_health_candidates is not None:
+        overlays.append(
+            {
+                "id": "apple_health_candidates",
+                "label": "Apple Health candidates",
+                "color": "#34d399",
+                "width": 1.6,
+                "alpha": 0.72,
+                "visible": True,
+                "dashed": False,
+                "segments": [
+                    segment
+                    for feature in apple_health_candidates["features"]
+                    for segment in line_segments(feature, transformer, bbox)
+                ],
+            }
+        )
     candidate_styles = {
         "median_smoothed": ("best estimate", "#ffca3a", 2.7, 0.95, True, False),
         "median_unsmoothed": ("median unsmoothed", "#2dd4bf", 1.4, 0.65, False, True),

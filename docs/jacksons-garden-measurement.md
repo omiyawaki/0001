@@ -190,6 +190,38 @@ Current candidate summary:
 The selected candidate is a light-smoothed median stack of all complete laps.
 This is intentionally a review candidate, not a final production measurement.
 
+## Apple Health Cross-Check
+
+The Apple Health export also contains route-backed workouts that can be scanned
+against the Jackson loop candidate:
+
+```bash
+scripts/find_jacksons_garden_apple_health_routes.py
+```
+
+Outputs:
+
+```text
+build/apple-health/apple-health-jacksons-garden-candidates.csv
+build/apple-health/apple-health-jacksons-garden-candidates.json
+build/apple-health/apple-health-jacksons-garden-candidates.geojson
+```
+
+Current scan results from 287 Apple Health GPX routes:
+
+- Jackson candidate routes: `2`
+- Candidate activity type: `HKWorkoutActivityTypeWalking`
+- `route_2026-04-24_11.54am.gpx`: about `3.91` observed laps on the sustained
+  near-loop segment.
+- `route_2026-04-24_3.03pm.gpx`: about `12.86` observed laps on the sustained
+  near-loop segment.
+
+These are independent Apple Watch walking traces, not the Fitbit/Pixel Watch
+run used to derive the first candidate. They are useful for visual
+cross-checking whether the stacked Fitbit loop is centered on the same walked
+path. The generated GeoJSON is ignored by git because it contains precise
+route locations.
+
 ## Review Viewer
 
 Run:
@@ -213,6 +245,7 @@ The viewer includes:
 - FEMA 2019 direct DEM hillshade and slope.
 - FEMA 2019 LAS local relief, ground elevation, elevation gradient, intensity,
   and density.
+- Apple Health Jackson candidate route overlay, when generated.
 - Raw Fitbit GPS trace.
 - All 32 complete-lap raw segments.
 - Median/mean stacked candidate geometries.
