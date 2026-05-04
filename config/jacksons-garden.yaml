@@ -1,0 +1,61 @@
+site:
+  name: Jackson's Garden Loop
+  description: >
+    Running loop around Jackson's Garden at Union College in Schenectady,
+    New York.
+  center:
+    latitude: 42.81888888888889
+    longitude: -73.92775
+    source_text: 42 deg 49 min 08.0 sec N, 73 deg 55 min 39.9 sec W
+
+measurement:
+  target_use: lap-count estimates for running log entries
+  crs:
+    local_azimuthal_equidistant: >
+      +proj=aeqd +lat_0=42.81888888888889 +lon_0=-73.92775
+      +datum=WGS84 +units=m +no_defs
+    interchange: EPSG:4326
+    notes: >
+      Use a local tangent-plane projection for the small-loop GPS stacking
+      step, then write interchange GeoJSON in lon/lat.
+
+imagery_crop:
+  strategy: site_radius
+  radius_m: 190
+  ortho_target_m_per_px: 0.18
+  dem_target_m_per_px: 1.0
+  max_size_px: 4096
+  note: >
+    The working crop is centered on the user-provided coordinate and expanded
+    by a fixed radius in Web Mercator. This is reproducible and deliberately
+    generous enough to include the full Fitbit track.
+
+fitbit:
+  takeout_dir: ~/Downloads/Takeout/Fitbit
+  source_date: 2026-04-17
+  gps_file: Physical Activity_GoogleData/gps_location_2026-04-17.csv
+  exercise_summary:
+    activity_name: Run
+    log_type: auto_detected
+    start_time_utc: 2026-04-17T15:04:12Z
+    duration_s: 4045
+    steps: 11944
+    note: >
+      The exported GPS points for this date run from 2026-04-17T15:07:08Z to
+      2026-04-17T16:10:39Z around Jackson's Garden. Fitbit's exercise summary
+      has no direct GPS flag for this auto-detected run, but the daily GPS file
+      overlaps the run window and is fully localized around the loop.
+
+sources:
+  nys_orthoimagery:
+    page: https://gis.ny.gov/orthoimagery
+    service_2024: https://orthos.its.ny.gov/arcgis/rest/services/wms/2024/MapServer
+    latest_index: https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Orthoimagery_Latest_Index/FeatureServer
+    all_years_index: https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Orthoimagery_All_Years_Index/FeatureServer
+  nys_lidar:
+    page: https://gis.ny.gov/elevation
+    latest_dem_service: https://elevation.its.ny.gov/arcgis/rest/services/Latest_DEM/ImageServer
+    latest_collections_layer: https://elevation.its.ny.gov/arcgis/rest/services/indexes/Latest_LiDAR_Collections/FeatureServer/0
+  nys_streets:
+    page: https://gis.ny.gov/streets-addresses
+    feature_layer: https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Streets/FeatureServer/0

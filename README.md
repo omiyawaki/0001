@@ -73,6 +73,8 @@ marathon training, where small per-lap errors compound over more than 100 laps.
   will use the measured loop length.
 - `docs/apple-health-backfill.md` records Apple Health export extraction and
   route-summary findings for historical Greenway runs.
+- `docs/jacksons-garden-measurement.md` records the Jackson's Garden review
+  workflow using Fitbit GPS, 2024 NYS orthoimagery, and NYS `Latest_DEM`.
 - `apps/Laps/` contains the native macOS lap logging app with default all-track
   aggregation, a searchable measured-track sidebar, and built-in standard-track
   lanes 1-6.
@@ -86,6 +88,12 @@ marathon training, where small per-lap errors compound over more than 100 laps.
   Greenway laps and lap-only elapsed time from candidate GPX routes.
 - `scripts/import_greenway_lap_estimates.py` imports high-confidence Apple
   Health lap estimates into the official project-local run log.
+- `scripts/query_site_sources.py`,
+  `scripts/export_jacksons_garden_layers.py`,
+  `scripts/build_jacksons_garden_track.py`, and
+  `scripts/build_jacksons_garden_viewer.py` build the Jackson's Garden source
+  inventory, imagery/DEM layers, Fitbit-derived candidate geometry, and local
+  review UI.
 - `scripts/deploy_laps_app.sh` builds and installs the app at
   `~/Applications/Laps.app`.
 - `geometry/` contains small candidate GeoJSON files that are suitable for
