@@ -1,0 +1,433 @@
+{
+  "generated_at_utc": "2026-05-04T01:23:17.447440+00:00",
+  "running_line": "/Users/miyawaki/Documents/Projects/0001/geometry/running-line-1m-visual-candidate.geojson",
+  "dem": "/Users/miyawaki/Documents/Projects/0001/data/interim/lidar/fema-2019-dem-loop-tight.tif",
+  "source": {
+    "collection": "FEMA 2019",
+    "type": "1 m bare-earth DEM",
+    "source_dem": "data/raw/lidar/fema_2019/18TWN970235.tif"
+  },
+  "measurement_crs": "EPSG:32115",
+  "sample_spacing_m": 1.0,
+  "sample_count": 336,
+  "lap_length_m": 335.85850188224555,
+  "sampled_line_length_m": 335.85850188293085,
+  "smoothing": {
+    "method": "closed-loop Gaussian profile smoothing",
+    "sigma_m": 10.0,
+    "note": "Positive elevation gain is summed after smoothing to avoid counting 1 m raster-cell wiggles as ascent."
+  },
+  "lap_elevation_gain_m": 2.6834690714556757,
+  "lap_elevation_loss_m": 2.6834690714556757,
+  "lap_elevation_gain_ft": 8.804032386665602,
+  "lap_elevation_loss_ft": 8.804032386665602,
+  "raw_lap_elevation_gain_m": 4.753288269042969,
+  "raw_lap_elevation_loss_m": 4.753288269042969,
+  "elevation_min_m": 71.19248106502425,
+  "elevation_max_m": 73.82244721727537,
+  "elevation_range_m": 2.6299661522511144,
+  "smoothing_sensitivity": [
+    {
+      "smoothing_sigma_m": 0.0,
+      "gain_m": 4.753288269042969,
+      "loss_m": 4.753288269042969,
+      "range_m": 2.9213180541992188
+    },
+    {
+      "smoothing_sigma_m": 1.0,
+      "gain_m": 3.1636347370450864,
+      "loss_m": 3.1636347370450864,
+      "range_m": 2.858733448900594
+    },
+    {
+      "smoothing_sigma_m": 2.0,
+      "gain_m": 2.9931683296551483,
+      "loss_m": 2.9931683296551483,
+      "range_m": 2.8226194986603588
+    },
+    {
+      "smoothing_sigma_m": 3.0,
+      "gain_m": 2.9423540621278335,
+      "loss_m": 2.9423540621278335,
+      "range_m": 2.7950771605490132
+    },
+    {
+      "smoothing_sigma_m": 5.0,
+      "gain_m": 2.8653188329755466,
+      "loss_m": 2.8653188329755466,
+      "range_m": 2.750213354697962
+    },
+    {
+      "smoothing_sigma_m": 7.5,
+      "gain_m": 2.77420575077511,
+      "loss_m": 2.77420575077511,
+      "range_m": 2.692686805479667
+    },
+    {
+      "smoothing_sigma_m": 10.0,
+      "gain_m": 2.6834690714556757,
+      "loss_m": 2.6834690714556757,
+      "range_m": 2.6299661522511144
+    },
+    {
+      "smoothing_sigma_m": 15.0,
+      "gain_m": 2.5024591962459937,
+      "loss_m": 2.5024591962459937,
+      "range_m": 2.4910266963791514
+    },
+    {
+      "smoothing_sigma_m": 20.0,
+      "gain_m": 2.3440139472125736,
+      "loss_m": 2.3440139472125736,
+      "range_m": 2.3440139472125736
+    },
+    {
+      "smoothing_sigma_m": 30.0,
+      "gain_m": 2.066513242864559,
+      "loss_m": 2.066513242864559,
+      "range_m": 2.066513242864559
+    }
+  ],
+  "profile": [
+    {
+      "station_m": 0.0,
+      "raw_elevation_m": 73.637,
+      "smoothed_elevation_m": 73.595
+    },
+    {
+      "station_m": 4.998,
+      "raw_elevation_m": 73.672,
+      "smoothed_elevation_m": 73.614
+    },
+    {
+      "station_m": 9.996,
+      "raw_elevation_m": 73.696,
+      "smoothed_elevation_m": 73.629
+    },
+    {
+      "station_m": 14.994,
+      "raw_elevation_m": 73.687,
+      "smoothed_elevation_m": 73.635
+    },
+    {
+      "station_m": 19.992,
+      "raw_elevation_m": 73.645,
+      "smoothed_elevation_m": 73.631
+    },
+    {
+      "station_m": 24.989,
+      "raw_elevation_m": 73.624,
+      "smoothed_elevation_m": 73.622
+    },
+    {
+      "station_m": 29.987,
+      "raw_elevation_m": 73.62,
+      "smoothed_elevation_m": 73.607
+    },
+    {
+      "station_m": 34.985,
+      "raw_elevation_m": 73.631,
+      "smoothed_elevation_m": 73.587
+    },
+    {
+      "station_m": 39.983,
+      "raw_elevation_m": 73.577,
+      "smoothed_elevation_m": 73.56
+    },
+    {
+      "station_m": 44.981,
+      "raw_elevation_m": 73.524,
+      "smoothed_elevation_m": 73.523
+    },
+    {
+      "station_m": 49.979,
+      "raw_elevation_m": 73.517,
+      "smoothed_elevation_m": 73.477
+    },
+    {
+      "station_m": 54.977,
+      "raw_elevation_m": 73.426,
+      "smoothed_elevation_m": 73.419
+    },
+    {
+      "station_m": 59.975,
+      "raw_elevation_m": 73.382,
+      "smoothed_elevation_m": 73.35
+    },
+    {
+      "station_m": 64.973,
+      "raw_elevation_m": 73.273,
+      "smoothed_elevation_m": 73.273
+    },
+    {
+      "station_m": 69.971,
+      "raw_elevation_m": 73.188,
+      "smoothed_elevation_m": 73.192
+    },
+    {
+      "station_m": 74.968,
+      "raw_elevation_m": 73.076,
+      "smoothed_elevation_m": 73.112
+    },
+    {
+      "station_m": 79.966,
+      "raw_elevation_m": 73.009,
+      "smoothed_elevation_m": 73.036
+    },
+    {
+      "station_m": 84.964,
+      "raw_elevation_m": 72.977,
+      "smoothed_elevation_m": 72.964
+    },
+    {
+      "station_m": 89.962,
+      "raw_elevation_m": 72.898,
+      "smoothed_elevation_m": 72.892
+    },
+    {
+      "station_m": 94.96,
+      "raw_elevation_m": 72.854,
+      "smoothed_elevation_m": 72.815
+    },
+    {
+      "station_m": 99.958,
+      "raw_elevation_m": 72.746,
+      "smoothed_elevation_m": 72.731
+    },
+    {
+      "station_m": 104.956,
+      "raw_elevation_m": 72.633,
+      "smoothed_elevation_m": 72.643
+    },
+    {
+      "station_m": 109.954,
+      "raw_elevation_m": 72.507,
+      "smoothed_elevation_m": 72.555
+    },
+    {
+      "station_m": 114.952,
+      "raw_elevation_m": 72.425,
+      "smoothed_elevation_m": 72.469
+    },
+    {
+      "station_m": 119.949,
+      "raw_elevation_m": 72.397,
+      "smoothed_elevation_m": 72.383
+    },
+    {
+      "station_m": 124.947,
+      "raw_elevation_m": 72.34,
+      "smoothed_elevation_m": 72.287
+    },
+    {
+      "station_m": 129.945,
+      "raw_elevation_m": 72.251,
+      "smoothed_elevation_m": 72.177
+    },
+    {
+      "station_m": 134.943,
+      "raw_elevation_m": 72.072,
+      "smoothed_elevation_m": 72.052
+    },
+    {
+      "station_m": 139.941,
+      "raw_elevation_m": 71.888,
+      "smoothed_elevation_m": 71.921
+    },
+    {
+      "station_m": 144.939,
+      "raw_elevation_m": 71.736,
+      "smoothed_elevation_m": 71.792
+    },
+    {
+      "station_m": 149.937,
+      "raw_elevation_m": 71.624,
+      "smoothed_elevation_m": 71.671
+    },
+    {
+      "station_m": 154.935,
+      "raw_elevation_m": 71.522,
+      "smoothed_elevation_m": 71.558
+    },
+    {
+      "station_m": 159.933,
+      "raw_elevation_m": 71.397,
+      "smoothed_elevation_m": 71.452
+    },
+    {
+      "station_m": 164.931,
+      "raw_elevation_m": 71.306,
+      "smoothed_elevation_m": 71.354
+    },
+    {
+      "station_m": 169.928,
+      "raw_elevation_m": 71.185,
+      "smoothed_elevation_m": 71.271
+    },
+    {
+      "station_m": 174.926,
+      "raw_elevation_m": 71.11,
+      "smoothed_elevation_m": 71.214
+    },
+    {
+      "station_m": 179.924,
+      "raw_elevation_m": 71.082,
+      "smoothed_elevation_m": 71.192
+    },
+    {
+      "station_m": 184.922,
+      "raw_elevation_m": 71.175,
+      "smoothed_elevation_m": 71.213
+    },
+    {
+      "station_m": 189.92,
+      "raw_elevation_m": 71.223,
+      "smoothed_elevation_m": 71.273
+    },
+    {
+      "station_m": 194.918,
+      "raw_elevation_m": 71.297,
+      "smoothed_elevation_m": 71.366
+    },
+    {
+      "station_m": 199.916,
+      "raw_elevation_m": 71.436,
+      "smoothed_elevation_m": 71.485
+    },
+    {
+      "station_m": 204.914,
+      "raw_elevation_m": 71.564,
+      "smoothed_elevation_m": 71.625
+    },
+    {
+      "station_m": 209.912,
+      "raw_elevation_m": 71.745,
+      "smoothed_elevation_m": 71.783
+    },
+    {
+      "station_m": 214.909,
+      "raw_elevation_m": 71.877,
+      "smoothed_elevation_m": 71.954
+    },
+    {
+      "station_m": 219.907,
+      "raw_elevation_m": 72.127,
+      "smoothed_elevation_m": 72.136
+    },
+    {
+      "station_m": 224.905,
+      "raw_elevation_m": 72.28,
+      "smoothed_elevation_m": 72.322
+    },
+    {
+      "station_m": 229.903,
+      "raw_elevation_m": 72.499,
+      "smoothed_elevation_m": 72.504
+    },
+    {
+      "station_m": 234.901,
+      "raw_elevation_m": 72.72,
+      "smoothed_elevation_m": 72.678
+    },
+    {
+      "station_m": 239.899,
+      "raw_elevation_m": 72.835,
+      "smoothed_elevation_m": 72.839
+    },
+    {
+      "station_m": 244.897,
+      "raw_elevation_m": 72.95,
+      "smoothed_elevation_m": 72.992
+    },
+    {
+      "station_m": 249.895,
+      "raw_elevation_m": 73.151,
+      "smoothed_elevation_m": 73.14
+    },
+    {
+      "station_m": 254.893,
+      "raw_elevation_m": 73.271,
+      "smoothed_elevation_m": 73.287
+    },
+    {
+      "station_m": 259.891,
+      "raw_elevation_m": 73.442,
+      "smoothed_elevation_m": 73.429
+    },
+    {
+      "station_m": 264.888,
+      "raw_elevation_m": 73.572,
+      "smoothed_elevation_m": 73.558
+    },
+    {
+      "station_m": 269.886,
+      "raw_elevation_m": 73.758,
+      "smoothed_elevation_m": 73.666
+    },
+    {
+      "station_m": 274.884,
+      "raw_elevation_m": 73.828,
+      "smoothed_elevation_m": 73.747
+    },
+    {
+      "station_m": 279.882,
+      "raw_elevation_m": 73.867,
+      "smoothed_elevation_m": 73.798
+    },
+    {
+      "station_m": 284.88,
+      "raw_elevation_m": 73.844,
+      "smoothed_elevation_m": 73.821
+    },
+    {
+      "station_m": 289.878,
+      "raw_elevation_m": 73.898,
+      "smoothed_elevation_m": 73.818
+    },
+    {
+      "station_m": 294.876,
+      "raw_elevation_m": 73.827,
+      "smoothed_elevation_m": 73.796
+    },
+    {
+      "station_m": 299.874,
+      "raw_elevation_m": 73.732,
+      "smoothed_elevation_m": 73.762
+    },
+    {
+      "station_m": 304.872,
+      "raw_elevation_m": 73.688,
+      "smoothed_elevation_m": 73.721
+    },
+    {
+      "station_m": 309.869,
+      "raw_elevation_m": 73.688,
+      "smoothed_elevation_m": 73.679
+    },
+    {
+      "station_m": 314.867,
+      "raw_elevation_m": 73.624,
+      "smoothed_elevation_m": 73.64
+    },
+    {
+      "station_m": 319.865,
+      "raw_elevation_m": 73.558,
+      "smoothed_elevation_m": 73.607
+    },
+    {
+      "station_m": 324.863,
+      "raw_elevation_m": 73.563,
+      "smoothed_elevation_m": 73.586
+    },
+    {
+      "station_m": 329.861,
+      "raw_elevation_m": 73.546,
+      "smoothed_elevation_m": 73.582
+    },
+    {
+      "station_m": 334.859,
+      "raw_elevation_m": 73.581,
+      "smoothed_elevation_m": 73.592
+    }
+  ]
+}

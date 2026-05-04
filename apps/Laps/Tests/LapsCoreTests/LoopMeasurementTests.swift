@@ -18,6 +18,8 @@ import Foundation
     #expect(track.id == "albany_greenway_1m")
     #expect(track.name == "Albany Greenway")
     #expect(abs(track.lapLengthMeters - LoopMeasurement.lapLengthMeters) < 0.000_001)
+    #expect(abs(track.lapElevationGainMeters - 2.6834690714556757) < 0.000_001)
+    #expect(abs(track.elevationGainFeet(forLaps: 38) - 334.5532306932929) < 0.000_001)
     #expect(track.iconPoints.count > 20)
 }
 
