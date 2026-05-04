@@ -50,6 +50,8 @@ sources:
   nys_orthoimagery:
     page: https://gis.ny.gov/orthoimagery
     service_2024: https://orthos.its.ny.gov/arcgis/rest/services/wms/2024/MapServer
+    downloadable_2024_city_schenectady: https://gisdata.ny.gov/ortho/nysdop11/schenectady/spcs/zips/city_Schenectady_sp24.zip
+    tile_index: https://orthos.its.ny.gov/arcgis/rest/services/vector/ortho_indexes/MapServer
     latest_index: https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Orthoimagery_Latest_Index/FeatureServer
     all_years_index: https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Orthoimagery_All_Years_Index/FeatureServer
   nys_lidar:

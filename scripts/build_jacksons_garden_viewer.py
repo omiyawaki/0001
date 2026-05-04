@@ -12,6 +12,7 @@ from typing import Any
 
 import numpy as np
 import rasterio
+from PIL import Image
 from pyproj import Transformer
 
 
@@ -22,6 +23,7 @@ DEFAULT_CANDIDATES = PROJECT_ROOT / "geometry" / "jacksons-garden" / "fitbit-loo
 DEFAULT_RAW_TRACK = PROJECT_ROOT / "geometry" / "jacksons-garden" / "fitbit-raw-track.geojson"
 DEFAULT_COMPLETE_LAPS = PROJECT_ROOT / "geometry" / "jacksons-garden" / "fitbit-complete-laps.geojson"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "build" / "jacksons-garden-viewer"
+DEFAULT_DOWNLOADED_ORTHO = PROJECT_ROOT / "build" / "jacksons-garden-layers" / "schenectady-2024-download-crop.png"
 
 
 def load_json(path: Path) -> Any:
@@ -118,20 +120,36 @@ def selected_candidate_samples(candidates: dict[str, Any], bbox: list[float], de
     return samples_out
 
 
-def copy_layer_assets(layers: dict[str, Any], output_dir: Path) -> dict[str, str]:
-    assets = {
-        "ortho": Path(layers["ortho"]["path"]),
-        "demHillshade": Path(layers["dem"]["hillshade_png"]),
-        "demSlope": Path(layers["dem"]["slope_png"]),
-    }
+def image_size(path: Path) -> list[int]:
+    with Image.open(path) as image:
+        return [int(image.width), int(image.height)]
+
+
+def copy_layer_assets(layers: dict[str, Any], output_dir: Path, downloaded_ortho: Path | None) -> tuple[dict[str, str], dict[str, list[int]]]:
+    for stale_name in ["ortho.png", "orthoDownload.png", "orthoMapServer.png", "demHillshade.png", "demSlope.png"]:
+        stale_path = output_dir / stale_name
+        if stale_path.exists():
+            stale_path.unlink()
+
+    assets: dict[str, Path] = {}
+    if downloaded_ortho and downloaded_ortho.exists():
+        assets["orthoDownload"] = downloaded_ortho
+        assets["orthoMapServer"] = Path(layers["ortho"]["path"])
+    else:
+        assets["ortho"] = Path(layers["ortho"]["path"])
+    assets["demHillshade"] = Path(layers["dem"]["hillshade_png"])
+    assets["demSlope"] = Path(layers["dem"]["slope_png"])
+
     copied: dict[str, str] = {}
+    sizes: dict[str, list[int]] = {}
     for key, source in assets.items():
         suffix = source.suffix or ".png"
         target = output_dir / f"{key}{suffix}"
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         copied[key] = target.name
-    return copied
+        sizes[key] = image_size(target)
+    return copied, sizes
 
 
 def html() -> str:
@@ -279,12 +297,12 @@ function setupControls() {
 }
 
 function resetView() {
-  const img = baseImages[activeLayer] || Object.values(baseImages)[0];
-  if (!img || !canvas.width || !canvas.height) return;
-  const fit = Math.min(canvas.width / img.width, canvas.height / img.height);
+  const world = data.world;
+  if (!world || !canvas.width || !canvas.height) return;
+  const fit = Math.min(canvas.width / world.width, canvas.height / world.height);
   view.scale = fit;
-  view.x = (canvas.width - img.width * fit) / 2;
-  view.y = (canvas.height - img.height * fit) / 2;
+  view.x = (canvas.width - world.width * fit) / 2;
+  view.y = (canvas.height - world.height * fit) / 2;
 }
 
 function resize() {
@@ -297,13 +315,13 @@ function resize() {
 }
 
 function toCanvas(point) {
-  const img = baseImages[activeLayer];
-  return [view.x + point[0] * img.width * view.scale, view.y + point[1] * img.height * view.scale];
+  const world = data.world;
+  return [view.x + point[0] * world.width * view.scale, view.y + point[1] * world.height * view.scale];
 }
 
 function fromCanvas(x, y) {
-  const img = baseImages[activeLayer];
-  return [(x - view.x) / (img.width * view.scale), (y - view.y) / (img.height * view.scale)];
+  const world = data.world;
+  return [(x - view.x) / (world.width * view.scale), (y - view.y) / (world.height * view.scale)];
 }
 
 function drawPath(segments, color, width, alpha, dashed) {
@@ -332,8 +350,9 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const img = baseImages[activeLayer];
   if (!img) return;
+  const world = data.world;
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(img, view.x, view.y, img.width * view.scale, img.height * view.scale);
+  ctx.drawImage(img, view.x, view.y, world.width * view.scale, world.height * view.scale);
   for (const overlay of data.overlays) {
     if (!overlayVisible[overlay.id]) continue;
     drawPath(overlay.segments, overlay.color, overlay.width, overlay.alpha, overlay.dashed);
@@ -440,9 +459,9 @@ canvas.addEventListener("wheel", event => {
   const before = fromCanvas(x, y);
   const factor = Math.exp(-event.deltaY * 0.001);
   view.scale = Math.max(0.05, Math.min(80, view.scale * factor));
-  const img = baseImages[activeLayer];
-  view.x = x - before[0] * img.width * view.scale;
-  view.y = y - before[1] * img.height * view.scale;
+  const world = data.world;
+  view.x = x - before[0] * world.width * view.scale;
+  view.y = y - before[1] * world.height * view.scale;
   draw();
 }, { passive: false });
 
@@ -471,6 +490,7 @@ def main() -> None:
     parser.add_argument("--candidates", type=Path, default=DEFAULT_CANDIDATES)
     parser.add_argument("--raw-track", type=Path, default=DEFAULT_RAW_TRACK)
     parser.add_argument("--complete-laps", type=Path, default=DEFAULT_COMPLETE_LAPS)
+    parser.add_argument("--downloaded-ortho-png", type=Path, default=DEFAULT_DOWNLOADED_ORTHO)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     args = parser.parse_args()
 
@@ -482,7 +502,7 @@ def main() -> None:
     bbox = layers["crop"]["bbox_epsg3857"]
     transformer = Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    assets = copy_layer_assets(layers, args.output_dir)
+    assets, asset_sizes = copy_layer_assets(layers, args.output_dir, args.downloaded_ortho_png)
 
     overlays: list[dict[str, Any]] = []
     overlays.append(
@@ -542,12 +562,50 @@ def main() -> None:
         )
     samples = selected_candidate_samples(candidates, bbox, Path(layers["dem"]["path"]))
 
+    layer_rows: list[dict[str, Any]] = []
+    if "orthoDownload" in assets:
+        layer_rows.append(
+            {
+                "id": "orthoDownload",
+                "label": "2024 ortho download",
+                "src": assets["orthoDownload"],
+                "size": asset_sizes["orthoDownload"],
+            }
+        )
+        layer_rows.append(
+            {
+                "id": "orthoMapServer",
+                "label": "2024 ortho map export",
+                "src": assets["orthoMapServer"],
+                "size": asset_sizes["orthoMapServer"],
+            }
+        )
+    else:
+        layer_rows.append(
+            {
+                "id": "ortho",
+                "label": "2024 ortho map export",
+                "src": assets["ortho"],
+                "size": asset_sizes["ortho"],
+            }
+        )
+    layer_rows.extend(
+        [
+            {"id": "demHillshade", "label": "DEM hillshade", "src": assets["demHillshade"], "size": asset_sizes["demHillshade"]},
+            {"id": "demSlope", "label": "DEM slope", "src": assets["demSlope"], "size": asset_sizes["demSlope"]},
+        ]
+    )
+    reference_size = layer_rows[0]["size"]
+    bbox_width = float(bbox[2] - bbox[0])
+    bbox_height = float(bbox[3] - bbox[1])
+    world = {
+        "width": reference_size[0],
+        "height": max(1, round(reference_size[0] * bbox_height / bbox_width)),
+    }
+
     viewer_data = {
-        "layers": [
-            {"id": "ortho", "label": "2024 ortho", "src": assets["ortho"], "size": layers["ortho"]["image_size_px"]},
-            {"id": "demHillshade", "label": "DEM hillshade", "src": assets["demHillshade"], "size": layers["dem"]["image_size_px"]},
-            {"id": "demSlope", "label": "DEM slope", "src": assets["demSlope"], "size": layers["dem"]["image_size_px"]},
-        ],
+        "layers": layer_rows,
+        "world": world,
         "overlays": overlays,
         "points": points,
         "samples": samples,

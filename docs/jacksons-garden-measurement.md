@@ -26,8 +26,12 @@ build/jacksons-garden-sources/sources.json
 ```
 
 The AOI intersects 2024 NYS orthoimagery and the NYS `Latest_DEM` 1 m DEM
-service. The latest LiDAR index reports both `Capital District 2008` and
-`FEMA 2019`; `Latest_DEM` is used as a scriptable DEM source for review.
+service. The source query also checks the NYS ortho tile index at the site
+coordinate. At this point, the newest/highest public NYS ortho tile hit is
+`ind24e_one_ft_4bd`, so the 2024 source imagery is 1 ft/pixel rather than the
+half-foot imagery available in some other NYS areas. The latest LiDAR index
+reports both `Capital District 2008` and `FEMA 2019`; `Latest_DEM` is used as a
+scriptable DEM source for review.
 
 ## Imagery And DEM Crops
 
@@ -48,7 +52,32 @@ build/jacksons-garden-layers/layers.json
 ```
 
 The crop is a 190 m radius around the configured center. The 2024 ortho crop is
-exported at about `0.18 m/px`; the DEM is exported at `1.0 m/px`.
+exported from the ArcGIS map service at about `0.18 m/px`, but the underlying
+map cache is coarser than that request. Treat this as a quick-look comparison
+layer, not the preferred source imagery.
+
+For the preferred ortho source, download the Schenectady 2024 source package
+and extract the same crop:
+
+```bash
+mkdir -p data/raw/ortho
+curl -L -o data/raw/ortho/city_Schenectady_sp24.zip \
+  https://gisdata.ny.gov/ortho/nysdop11/schenectady/spcs/zips/city_Schenectady_sp24.zip
+
+scripts/extract_downloaded_ortho_crop.py \
+  --config config/jacksons-garden.yaml \
+  --zip data/raw/ortho/city_Schenectady_sp24.zip \
+  --crop-metadata build/jacksons-garden-layers/layers.json \
+  --mapserver-png data/interim/jacksons-garden/ortho-2024.png \
+  --output-tif data/interim/jacksons-garden/schenectady-2024-download-crop.tif \
+  --output-png build/jacksons-garden-layers/schenectady-2024-download-crop.png \
+  --comparison-png build/jacksons-garden-layers/ortho-mapserver-vs-download.png \
+  --metadata-output build/jacksons-garden-layers/schenectady-2024-download-crop.json
+```
+
+The current crop is extracted from tile
+`e_06451452_12_22500_4bd_2024.jp2`, with a 1 ft source pixel size in
+`EPSG:6537`.
 
 ## Fitbit GPS Track
 
@@ -113,13 +142,19 @@ build/jacksons-garden-viewer/index.html
 
 The viewer includes:
 
-- 2024 NYS orthoimagery.
+- 2024 NYS source orthoimagery from the downloaded Schenectady package.
+- 2024 NYS map-export orthoimagery as a comparison layer.
 - 1 m DEM hillshade.
 - 1 m DEM slope.
 - Raw Fitbit GPS trace.
 - All 32 complete-lap raw segments.
 - Median/mean stacked candidate geometries.
 - Hover metadata along the selected candidate.
+
+All raster layers are drawn in a shared normalized crop coordinate frame. This
+matters because the source ortho, map-export ortho, and DEM products have
+different native pixel dimensions; switching layers must not change the overlay
+coordinate system.
 
 This viewer is the next human-review point before deciding whether to refine
 the geometry further or promote a candidate into the Laps app.
