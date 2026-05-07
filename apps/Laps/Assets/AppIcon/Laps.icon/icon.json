@@ -1,5 +1,5 @@
 {
-  "fill": "system-light",
+  "fill": "system-dark",
   "groups": [
     {
       "name": "Laps Icon",
@@ -7,28 +7,28 @@
         "kind": "layer-color",
         "opacity": 0.34
       },
-      "specular": true,
+      "specular": false,
       "translucency": {
-        "enabled": true,
-        "value": 0.1
+        "enabled": false,
+        "value": 0
       },
       "blur-material": null,
       "layers": [
         {
           "name": "Route Glint",
-          "glass": true,
+          "glass": false,
           "hidden": false,
           "image-name-specializations": [
             {
-              "value": "04-route-glint.svg"
+              "value": "05-route-glint.svg"
             },
             {
               "appearance": "dark",
-              "value": "04-route-glint-dark.svg"
+              "value": "05-route-glint-dark.svg"
             },
             {
               "appearance": "tinted",
-              "value": "04-route-glint-tinted.svg"
+              "value": "05-route-glint-tinted.svg"
             }
           ],
           "position": {
@@ -45,15 +45,40 @@
           "hidden": false,
           "image-name-specializations": [
             {
-              "value": "03-route-lane.svg"
+              "value": "04-route-lane.svg"
             },
             {
               "appearance": "dark",
-              "value": "03-route-lane-dark.svg"
+              "value": "04-route-lane-dark.svg"
             },
             {
               "appearance": "tinted",
-              "value": "03-route-lane-tinted.svg"
+              "value": "04-route-lane-tinted.svg"
+            }
+          ],
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "name": "Inner Field",
+          "glass": false,
+          "hidden": false,
+          "image-name-specializations": [
+            {
+              "value": "03-inner-field.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "03-inner-field-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "03-inner-field-tinted.svg"
             }
           ],
           "position": {
@@ -66,7 +91,7 @@
         },
         {
           "name": "Measured Loop",
-          "glass": true,
+          "glass": false,
           "hidden": false,
           "image-name-specializations": [
             {
