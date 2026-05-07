@@ -1,0 +1,126 @@
+{
+  "fill": "system-light",
+  "groups": [
+    {
+      "name": "Laps Icon",
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.34
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.1
+      },
+      "blur-material": null,
+      "layers": [
+        {
+          "name": "Route Glint",
+          "glass": true,
+          "hidden": false,
+          "image-name-specializations": [
+            {
+              "value": "04-route-glint.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "04-route-glint-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "04-route-glint-tinted.svg"
+            }
+          ],
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "name": "Route Lane",
+          "glass": false,
+          "hidden": false,
+          "image-name-specializations": [
+            {
+              "value": "03-route-lane.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "03-route-lane-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "03-route-lane-tinted.svg"
+            }
+          ],
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "name": "Measured Loop",
+          "glass": true,
+          "hidden": false,
+          "image-name-specializations": [
+            {
+              "value": "02-route-base.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "02-route-base-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "02-route-base-tinted.svg"
+            }
+          ],
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "name": "Background",
+          "glass": false,
+          "hidden": false,
+          "image-name-specializations": [
+            {
+              "value": "01-background.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "01-background-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "01-background-tinted.svg"
+            }
+          ],
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

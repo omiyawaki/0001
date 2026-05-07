@@ -1,0 +1,26 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="118" y1="70" x2="922" y2="950" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EEF3F2" offset="0"/>
+      <stop stop-color="#CAD8D7" offset="0.52"/>
+      <stop stop-color="#8EA1A4" offset="1"/>
+    </linearGradient>
+    <radialGradient id="upperLight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(282 190) rotate(42) scale(650 510)">
+      <stop stop-color="#FFFFFF" stop-opacity="0.26"/>
+      <stop offset="0.64" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="field" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(374 682) rotate(-17) scale(620 290)">
+      <stop stop-color="#D9E9C4" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#D9E9C4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lowerDepth" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(826 846) rotate(28) scale(470 420)">
+      <stop stop-color="#021923" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#021923" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#upperLight)"/>
+  <rect width="1024" height="1024" fill="url(#field)"/>
+  <rect width="1024" height="1024" fill="url(#lowerDepth)"/>
+</svg>
