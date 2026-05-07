@@ -38,6 +38,44 @@ documentation, geometry, and generated-file changes should remain separate.
 The current app-side sync can be disabled for special local runs with
 `LAPS_DISABLE_GIT_SYNC=1`.
 
+# Local macOS app building
+
+Use this policy for local native macOS apps built outside the App Store.
+
+## Architecture map
+
+- Read `AppleAppBlueprint.yaml` and `APPLE_APP_MAP.md` before changing app
+  structure, build scripts, icon tooling, update behavior, or shared visual
+  controls.
+- Treat `AppleAppBlueprint.yaml` as the machine-readable source of truth for
+  imported universal components, package dependencies, app-local modules,
+  deploy commands, and source fingerprint inputs.
+- Treat `APPLE_APP_MAP.md` as generated documentation. Regenerate it from the
+  blueprint instead of hand-editing it.
+
+## Shared toolkit
+
+- Reusable Apple app code and tooling belongs in `~/tools/apple-app-tools`.
+- Runtime UI and update behavior should be imported through SwiftPM products
+  such as `AppleAppDesignSystem` and `LocalAppUpdateKit`, not copied into app
+  source.
+- Packaging should go through `apple-app-tools mac package` so local apps write
+  consistent `LocalAppBuild.json` metadata for update detection.
+- Icon Composer asset builds should use the `IconComposerBuild` tool in
+  `apple-app-tools`; the older `~/tools/icon-composer-build` repo is only a
+  compatibility wrapper.
+
+## Update UI
+
+- Local macOS apps that declare `local-update-ui` must expose the shared update
+  affordance with `LocalAppUpdateToolbarButton` in the trailing toolbar.
+- The button is hidden when the installed app fingerprint matches source. It
+  appears only when a local update is available, then redeploys and reopens the
+  installed app.
+- Do not build a second app-local updater or update button. Extend
+  `LocalAppUpdateKit`, `AppleAppDesignSystem`, or the blueprint registry in
+  `apple-app-tools` when the shared behavior needs to change.
+
 # Apple app icon design
 
 Use this policy whenever creating or revising an app icon for a native Apple
