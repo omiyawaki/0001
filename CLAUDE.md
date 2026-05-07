@@ -59,8 +59,10 @@ of cross-platform apps.
 
 - Build around one large, unmistakable symbol or object that expresses the app's
   purpose. It must read at Dock/Finder sizes, not only at 1024 px.
-- Prefer a simple background that supports the main object. Do not fill the
-  canvas with unrelated decoration.
+- Prefer a simple background that supports the main object. For simple color or
+  gradient fields, use the Icon Composer canvas fill instead of importing a
+  full-canvas background artwork layer. Do not fill the canvas with unrelated
+  decoration.
 - Use a small number of curated shapes with intentional geometry, material,
   texture, lighting, and shadow. Avoid clip-art silhouettes, polygonal blobs,
   and tiny symbolic details that only make sense after explanation.
@@ -76,8 +78,13 @@ of cross-platform apps.
   the system apply the final rounded-rectangle mask.
 - Do not pre-mask layer corners. Predefined masks can interfere with system
   highlights and produce jagged edges.
-- Use a background layer plus foreground layers. Group layers only when the
-  visual effect should apply to the group as a unit.
+- Use the Icon Composer canvas fill for plain backgrounds. Prefer the system
+  fills, such as System Light and System Dark behavior, so default, dark, clear,
+  and tinted renditions inherit the platform background treatment. A background
+  artwork layer is appropriate only when it contains meaningful image content,
+  material texture, or object detail that cannot be expressed as a canvas fill.
+- Use foreground layers for the primary object and supporting details. Group
+  layers only when the visual effect should apply to the group as a unit.
 - Let Icon Composer and the system handle dynamic Liquid Glass effects such as
   specular highlights, blur, translucency, and many shadows. Do not bake static
   versions of these effects into flattened artwork unless there is a specific,
@@ -85,6 +92,8 @@ of cross-platform apps.
 - Do not create unrelated `dark.png` or `tinted.png` icons by hand. Variant
   appearances should be annotations or variants in the layered source, with
   flattened images exported only for preview, marketing, or older build paths.
+  Avoid separate dark or tinted full-canvas background artwork when a system
+  Icon Composer fill can provide the appearance change.
 
 ## Workflow
 
@@ -95,12 +104,15 @@ of cross-platform apps.
 3. Sketch the app metaphor as a single primary object. Reject concepts that need
    explanatory copy or several small props to make sense.
 4. Build the source artwork as layered vectors or high-resolution rasters, then
-   import the layers into Icon Composer when available.
-5. Preview default, dark, clear, and tinted appearances in Icon Composer against
+   import foreground layers into Icon Composer when available. Remove simple
+   background colors and gradients from exported artwork before import.
+5. Set the background with the Icon Composer canvas fill. Use system fills for
+   simple backgrounds unless the app identity requires a custom fill.
+6. Preview default, dark, clear, and tinted appearances in Icon Composer against
    light and dark backgrounds. Rotate lighting and check multiple sizes.
-6. Export compatibility assets from the layered source only after the design
+7. Export compatibility assets from the layered source only after the design
    passes small-size review.
-7. Install the icon in the app bundle and inspect it in Finder, Dock, Spotlight,
+8. Install the icon in the app bundle and inspect it in Finder, Dock, Spotlight,
    and any in-app about/settings surfaces where it appears.
 
 ## Quality gate
@@ -109,7 +121,8 @@ Before accepting an icon, create a review sheet containing at least 1024, 512,
 256, 128, 64, and 32 px previews on light and dark backgrounds. Compare the
 sheet against current Apple system icons. The icon is not ready if the primary
 object is ambiguous, the silhouette collapses, the colors only work in one
-appearance, or the craft looks like generic generated clip art.
+appearance, simple backgrounds are baked into imported artwork instead of the
+Icon Composer fill, or the craft looks like generic generated clip art.
 
 When Xcode's Icon Composer CLI is available, use `ictool` for repeatable
 exports:
