@@ -863,7 +863,7 @@
     "elapsedSeconds" : 4411,
     "id" : "8B580D0D-8225-46E4-8BF8-C448E73295F7",
     "laps" : 38,
-    "note" : "Elapsed time estimated by linear interpolation of seconds/lap between 2026-04-29 timed run (37 laps, 4162.208832 s) and 2026-05-03 timed run (39 laps, 4610 s).",
+    "note" : "Elapsed time estimated by linear interpolation of seconds\/lap between 2026-04-29 timed run (37 laps, 4162.208832 s) and 2026-05-03 timed run (39 laps, 4610 s).",
     "source" : "manual",
     "trackID" : "albany_greenway_1m",
     "updatedAt" : "2026-05-04T01:17:58Z"
@@ -878,5 +878,16 @@
     "source" : "manual",
     "trackID" : "albany_greenway_1m",
     "updatedAt" : "2026-05-04T01:14:05Z"
+  },
+  {
+    "createdAt" : "2026-05-08T00:24:53Z",
+    "date" : "2026-05-08T00:24:43Z",
+    "elapsedSeconds" : 4343,
+    "id" : "40E6D940-3F36-4401-9015-D767095E4AC4",
+    "laps" : 40,
+    "note" : "",
+    "source" : "manual",
+    "trackID" : "albany_greenway_1m",
+    "updatedAt" : "2026-05-08T00:24:53Z"
   }
 ]
