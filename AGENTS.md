@@ -65,6 +65,24 @@ Use this policy for local native macOS apps built outside the App Store.
   `apple-app-tools`; the older `~/tools/icon-composer-build` repo is only a
   compatibility wrapper.
 
+## Native macOS design default
+
+- Design local macOS apps to look and behave like first-party macOS apps by
+  default. Start with standard SwiftUI or AppKit structures, placements,
+  controls, and toolbar items before adding custom drawing or layout.
+- For Liquid Glass, prefer system-provided glass button styles, toolbar
+  grouping, materials, and control sizing. Do not simulate glass with custom
+  backgrounds, fixed frames, ad hoc capsules, or plain icon buttons.
+- If a toolbar item looks unlike a standard Apple toolbar control, treat that
+  as a design bug. Fix the shared component or design-system primitive rather
+  than tuning the app around it.
+- Use color only when it carries meaning, such as update availability, warning,
+  or primary action state. Keep the control shape, padding, hit target, hover
+  behavior, and disabled state native.
+- Verify visual changes with a screenshot of the actual installed app. For
+  shared controls, include the screenshot in the review before accepting the
+  change.
+
 ## Update UI
 
 - Local macOS apps that declare `local-update-ui` must expose the shared update
@@ -72,6 +90,9 @@ Use this policy for local native macOS apps built outside the App Store.
 - The button is hidden when the installed app fingerprint matches source. It
   appears only when a local update is available, then redeploys and reopens the
   installed app.
+- `LocalAppUpdateToolbarButton` should use the native Liquid Glass toolbar
+  button pattern: system button styling, system sizing, an icon-only label, and
+  no app-local custom chrome.
 - Do not build a second app-local updater or update button. Extend
   `LocalAppUpdateKit`, `AppleAppDesignSystem`, or the blueprint registry in
   `apple-app-tools` when the shared behavior needs to change.
