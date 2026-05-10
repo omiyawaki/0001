@@ -33,7 +33,6 @@ import Foundation
         "standard_track_lane_5": 430.034,
         "standard_track_lane_6": 437.700
     ]
-    #expect(TrackCatalog.tracks.count == 7)
     for (trackID, expectedLength) in expectedLengths {
         let track = TrackCatalog.track(for: trackID)
         #expect(track != nil)
@@ -45,12 +44,45 @@ import Foundation
     }
 }
 
-@Test func trackShortCodesUseCompactTwoCharacterTableIDs() {
+@Test func trackShortCodesUseCompactTableIDs() {
     #expect(TrackCatalog.defaultTrack.shortCode == "AG")
     #expect(TrackCatalog.track(for: "standard_track_lane_1")?.shortCode == "S1")
     #expect(TrackCatalog.track(for: "standard_track_lane_6")?.shortCode == "S6")
-    #expect(TrackCatalog.tracks.allSatisfy { $0.shortCode.count == 2 })
+    #expect(TrackCatalog.track(for: "pine_bush_east")?.shortCode == "PBE")
+    #expect(TrackCatalog.track(for: "pine_bush_south")?.shortCode == "PBS")
+    #expect(TrackCatalog.track(for: "pine_bush_west")?.shortCode == "PBW")
+    #expect(TrackCatalog.tracks.allSatisfy { (2...3).contains($0.shortCode.count) })
     #expect(Set(TrackCatalog.tracks.map(\.shortCode)).count == TrackCatalog.tracks.count)
+}
+
+@Test func downloadedTrailLoopsAreRegisteredFromTrackpointsOnly() {
+    let expectedLengths = [
+        "ann_lee": 2_838.547415740310,
+        "bauer_park": 772.910445610743,
+        "five_rivers": 6_057.326461048567,
+        "fox_preserve": 1_625.992223953832,
+        "indian_kill": 5_005.148357662369,
+        "peebles_island": 2_918.930803431228,
+        "phillipinkill_preserve": 519.657744765509,
+        "pine_bush_east": 13_525.651807401386,
+        "pine_bush_south": 3_634.985153786451,
+        "pine_bush_west": 17_413.394882388897,
+        "sage_estate": 3_003.005743639445,
+        "six_mile_waterworks": 2_632.507126959489,
+        "touhey_family_preserve": 964.547944021837,
+        "whitebeck_memorial_grove": 1_747.383743891807
+    ]
+
+    #expect(TrackCatalog.tracks.count == 21)
+    for (trackID, expectedLength) in expectedLengths {
+        let track = TrackCatalog.track(for: trackID)
+        #expect(track != nil)
+        #expect(abs((track?.lapLengthMeters ?? 0) - expectedLength) < 0.000_001)
+        #expect(track?.sourceDescription == "Open Map Maker GPX trackpoints, closed loop")
+        #expect(track?.elevationSourceDescription == "Open Map Maker GPX elevation")
+        #expect((track?.iconPoints.count ?? 0) >= 20)
+        #expect(track?.iconPoints.first == track?.iconPoints.last)
+    }
 }
 
 @Test func standardTrackLaneIconsUseProportionedLaneGeometry() {
