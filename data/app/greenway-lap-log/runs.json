@@ -889,5 +889,16 @@
     "source" : "manual",
     "trackID" : "albany_greenway_1m",
     "updatedAt" : "2026-05-08T00:24:53Z"
+  },
+  {
+    "createdAt" : "2026-05-10T17:09:54Z",
+    "date" : "2026-05-10T17:08:59Z",
+    "elapsedSeconds" : 4595,
+    "id" : "65876F97-A6A1-4609-92E5-06EBD7DBDE5B",
+    "laps" : 1,
+    "note" : "",
+    "source" : "manual",
+    "trackID" : "pine_bush_east",
+    "updatedAt" : "2026-05-10T17:09:54Z"
   }
 ]
