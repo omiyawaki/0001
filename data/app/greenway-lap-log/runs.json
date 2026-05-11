@@ -900,5 +900,16 @@
     "source" : "manual",
     "trackID" : "pine_bush_east",
     "updatedAt" : "2026-05-10T17:09:54Z"
+  },
+  {
+    "createdAt" : "2026-05-11T00:13:56Z",
+    "date" : "2026-05-10T17:46:47Z",
+    "elapsedSeconds" : 1113,
+    "id" : "D89BB107-BE1D-42F0-B657-D427D0DADA3C",
+    "laps" : 1,
+    "note" : "",
+    "source" : "manual",
+    "trackID" : "peebles_island",
+    "updatedAt" : "2026-05-11T00:13:56Z"
   }
 ]
