@@ -79,9 +79,26 @@ Use this policy for local native macOS apps built outside the App Store.
 - Use color only when it carries meaning, such as update availability, warning,
   or primary action state. Keep the control shape, padding, hit target, hover
   behavior, and disabled state native.
-- Verify visual changes with a screenshot of the actual installed app. For
-  shared controls, include the screenshot in the review before accepting the
-  change.
+- Grep the active SDK's swiftinterface or headers to confirm what a candidate
+  API renders before you swap frameworks or button styles. A "still wrong"
+  visual usually means the right API with the wrong shape, control size, tint,
+  or placement. Jumping frameworks rarely fixes a tuning problem.
+- If you have iterated on the same shared control twice without user approval
+  of the visual result, stop. Re-ground in Apple docs and SDK headers, and
+  capture a before-and-after screenshot pair before changing the API again.
+- Verify visual changes with before-and-after screenshots of the actual
+  installed app under `build/visual-qa/`. SwiftUI previews do not render the
+  deployed toolbar chrome. To surface the update toolbar button for QA, add
+  a one-line probe to a source file under the blueprint fingerprint scope
+  and remove it after capturing.
+- Do not write tests that assert the literal source-string shape of a UI
+  implementation under iteration. A test like
+  `source.contains(".buttonStyle(.glass)")` gets rewritten to match each new
+  attempt and stops signaling regressions. Encode a user-visible invariant
+  instead, or skip unit tests for visual code and rely on screenshot QA.
+- When replacing a previous shared-control implementation, the commit message
+  must say why the prior approach looked wrong, so a falsified hypothesis does
+  not get re-tried later.
 
 ## Update UI
 
