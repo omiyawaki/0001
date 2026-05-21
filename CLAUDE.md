@@ -38,6 +38,81 @@ documentation, geometry, and generated-file changes should remain separate.
 The current app-side sync can be disabled for special local runs with
 `LAPS_DISABLE_GIT_SYNC=1`.
 
+# GUI app testing policy
+
+Use this policy for GUI apps, packaged desktop apps, mobile apps, browser apps,
+and app-like tools with user-facing controls.
+
+## Non-focus testing default
+
+GUI verification should avoid stealing window focus by default. Prefer
+mechanisms that target the app under test without depending on it being
+frontmost:
+
+- app introspection endpoints or in-process test probes
+- accessibility queries addressed to a specific app, window, or element
+- simulator, browser, or automation APIs that address the target directly
+- app logs, unified logging, process state, metrics, and screenshots captured
+  by window or process identity
+- background-safe launch modes such as hidden, offscreen, or non-activating
+  starts when the app supports them
+
+Do not use click coordinates, global keyboard input, AppleScript activation, or
+other focus-dependent actions when a non-focus path can verify the same
+behavior. Focus-dependent tests are allowed only when focus is the behavior
+under test, such as first-responder routing, keyboard shortcuts, text entry, or
+menu validation. In those cases, isolate the focused step, say why focus is
+required, and avoid running it in a way that can be contaminated by the user
+using the same machine.
+
+## Performance budgets
+
+User-facing local operations need explicit performance goals and verification.
+This includes buttons, sidebar or tab switches, local filtering, local loading,
+dragging, resizing, scrolling, opening panels, rendering previews, and any other
+interaction where the app owns the work.
+
+Default targets:
+
+- Simple local controls and selection changes should target under 50 ms.
+- View switches, local list updates, cached loads, and other heavier local UI
+  work should stay under 100 ms at p95 unless the project sets a tighter goal.
+- Continuous interactions such as dragging, resizing, scrolling, and scrubbers
+  should avoid visible jank. Move expensive rendering, layout, indexing, or
+  network work out of the synchronous interaction path.
+- Initial app or view loads should show useful local state immediately when a
+  cache, local database, or persisted model exists.
+
+If an operation misses its budget, profile before changing code. Identify
+whether time is spent in app-owned work, framework layout, rendering, network
+I/O, or test harness overhead, then fix the app-owned part first.
+
+## Network and remote work
+
+Waiting is acceptable when the operation depends on a system outside the app's
+ownership, such as a third-party web page, package registry, or external API.
+Even then, the local UI response should be immediate: show progress, keep the
+app responsive, preserve cancellation or retry paths, and avoid blocking
+navigation.
+
+Inter-machine services that are part of Osamu's own workflow, including mesh
+communication across `main`, `home`, and `work`, count as app-adjacent
+infrastructure. Optimize, cache, batch, or make them local-first where possible
+rather than treating their latency as an unavoidable external delay.
+
+## Evidence before completion
+
+Before claiming a GUI change is complete:
+
+1. Run the relevant unit, integration, or UI tests.
+2. Measure representative user-facing operations against their budget.
+3. Use non-focus verification unless the behavior itself requires focus.
+4. Report the measured before-and-after numbers when performance was part of
+   the request.
+
+Do not rely on a screenshot, manual click path, or passing helper function when
+the visible app may still be using a different rendering or interaction path.
+
 # Local macOS app building
 
 Use this policy for local native macOS apps built outside the App Store.
