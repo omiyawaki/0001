@@ -136,9 +136,9 @@ Use this policy for local native macOS apps built outside the App Store.
   source.
 - Packaging should go through `apple-app-tools mac package` so local apps write
   consistent `LocalAppBuild.json` metadata for update detection.
-- Icon Composer asset builds should use the `IconComposerBuild` tool in
-  `apple-app-tools`; the older `~/tools/icon-composer-build` repo is only a
-  compatibility wrapper.
+- Icon Composer asset builds should use the `apple-app-tools icon build`
+  command, backed by the `IconComposerBuild` module in
+  `~/tools/apple-app-tools`.
 
 ## Native macOS design default
 
