@@ -57,6 +57,13 @@ frontmost:
 - background-safe launch modes such as hidden, offscreen, or non-activating
   starts when the app supports them
 
+Host-specific exception: the `home` and `work` machines are operated as
+headless/automation-safe environments. On those machines, agents may freely use
+Simulator, browser, Chrome, Computer Use, click coordinates, global keyboard
+input, AppleScript activation, and other focus-dependent interaction when that
+is the fastest reliable way to test or debug. The non-focus default still
+applies on `main` unless Osamu explicitly relaxes it for that session.
+
 Do not use click coordinates, global keyboard input, AppleScript activation, or
 other focus-dependent actions when a non-focus path can verify the same
 behavior. Focus-dependent tests are allowed only when focus is the behavior
