@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the Laps Icon Composer source document from measured geometry."""
+"""Generate the Laps Icon Composer source from measured Greenway geometry.
+
+The shipping construction is a single filled ring (the running line buffered
+into a band with a real hole). Icon Composer owns canvas fill, glass, specular
+highlights, and appearance variants. Do not bake those into the SVG.
+"""
 
 from __future__ import annotations
 
@@ -12,13 +17,18 @@ from typing import Any
 
 import numpy as np
 from pyproj import Transformer
-from shapely.geometry import LineString, shape
+from shapely.geometry import LineString, MultiPolygon, Polygon, shape
 from shapely.ops import transform
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_GEOMETRY = PROJECT_ROOT / "geometry" / "running-line-1m-visual-candidate.geojson"
 DEFAULT_OUTPUT = PROJECT_ROOT / "apps" / "Laps" / "Assets" / "AppIcon" / "Laps.icon"
+
+# Saturated park green, not the old mint interior. Canvas fill lives here so
+# default / dark / clear / tinted can recolor one object.
+DEFAULT_FILL = "srgb:0.14500,0.52000,0.36000,1.00000"
+CIRCUIT_SVG_NAME = "circuit.svg"
 
 
 def load_line(path: Path) -> LineString:
@@ -86,204 +96,73 @@ def normalize_points(
     return coords
 
 
-def catmull_rom_path(points: np.ndarray, tension: float = 0.72) -> str:
-    points = np.asarray(points, dtype=float)
-    commands = [f"M {points[0, 0]:.2f} {points[0, 1]:.2f}"]
-    count = len(points)
-    for index in range(count):
-        p0 = points[(index - 1) % count]
-        p1 = points[index]
-        p2 = points[(index + 1) % count]
-        p3 = points[(index + 2) % count]
-        c1 = p1 + (p2 - p0) * tension / 6
-        c2 = p2 - (p3 - p1) * tension / 6
-        commands.append(
-            "C "
-            f"{c1[0]:.2f} {c1[1]:.2f}, "
-            f"{c2[0]:.2f} {c2[1]:.2f}, "
-            f"{p2[0]:.2f} {p2[1]:.2f}"
-        )
-    commands.append("Z")
-    return " ".join(commands)
+def ring_polygon(points: np.ndarray, half_width: float) -> Polygon:
+    coords = [(float(x), float(y)) for x, y in points]
+    if coords[0] != coords[-1]:
+        coords.append(coords[0])
+    buffered = LineString(coords).buffer(
+        half_width,
+        cap_style="round",
+        join_style="round",
+        quad_segs=16,
+    )
+    if isinstance(buffered, Polygon) and not buffered.is_empty:
+        return buffered
+    if isinstance(buffered, MultiPolygon) and buffered.geoms:
+        return max(buffered.geoms, key=lambda geom: geom.area)
+    raise ValueError("Circuit buffer did not produce a ring polygon")
 
 
-def svg_document(body: str) -> str:
-    return f"""<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
-{body}
+def ring_path(polygon: Polygon) -> str:
+    def ring_d(coords: Any) -> str:
+        points = list(coords)
+        commands = [f"M {points[0][0]:.2f} {points[0][1]:.2f}"]
+        commands.extend(f"L {x:.2f} {y:.2f}" for x, y in points[1:])
+        commands.append("Z")
+        return " ".join(commands)
+
+    if not polygon.interiors:
+        raise ValueError("Circuit buffer collapsed the hole")
+    parts = [ring_d(polygon.exterior.coords)]
+    parts.extend(ring_d(interior.coords) for interior in polygon.interiors)
+    return " ".join(parts)
+
+
+def circuit_svg(path_d: str) -> str:
+    return f"""<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <path d="{path_d}" fill="#FFFFFF" fill-rule="evenodd"/>
 </svg>
 """
 
 
-def route_base_svg(path_d: str, appearance: str) -> str:
-    if appearance == "dark":
-        outer = "#7DB8B0"
-        mid_a = "#51AFA3"
-        mid_b = "#1D6978"
-        center = "#0E3039"
-        edge = "#CFF7EA"
-        shadow = "#001118"
-        shadow_opacity = "0.30"
-        shadow_width = "66"
-        outer_width = "46"
-        core_width = "24"
-        edge_width = "4"
-    elif appearance == "tinted":
-        outer = "#F4F7F7"
-        mid_a = "#879EA0"
-        mid_b = "#596C73"
-        center = "#D9E0E0"
-        edge = "#FFFFFF"
-        shadow = "#38484D"
-        shadow_opacity = "0.20"
-        shadow_width = "104"
-        outer_width = "84"
-        core_width = "50"
-        edge_width = "7"
-    else:
-        outer = "#F3FFF8"
-        mid_a = "#A9F0D8"
-        mid_b = "#1D8C9D"
-        center = "#DFFBF0"
-        edge = "#FFFFFF"
-        shadow = "#073443"
-        shadow_opacity = "0.22"
-        shadow_width = "104"
-        outer_width = "84"
-        core_width = "50"
-        edge_width = "7"
-
-    return svg_document(
-        f"""  <defs>
-    <linearGradient id="routeCore" x1="224" y1="184" x2="820" y2="826" gradientUnits="userSpaceOnUse">
-      <stop stop-color="{mid_a}"/>
-      <stop offset="0.55" stop-color="{center}"/>
-      <stop offset="1" stop-color="{mid_b}"/>
-    </linearGradient>
-  </defs>
-  <path d="{path_d}" stroke="{shadow}" stroke-opacity="{shadow_opacity}" stroke-width="{shadow_width}" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 16)"/>
-  <path d="{path_d}" stroke="{outer}" stroke-width="{outer_width}" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="{path_d}" stroke="url(#routeCore)" stroke-width="{core_width}" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="{path_d}" stroke="{edge}" stroke-opacity="0.58" stroke-width="{edge_width}" stroke-linecap="round" stroke-linejoin="round" transform="translate(-6 -8)"/>"""
-    )
-
-
-def route_lane_svg(path_d: str, appearance: str) -> str:
-    if appearance == "dark":
-        lane = "#0E3B45"
-        line = "#86E8D0"
-        opacity = "0.72"
-        lane_width = "10"
-        line_width = "3"
-    elif appearance == "tinted":
-        lane = "#60757A"
-        line = "#F9FFFF"
-        opacity = "0.66"
-        lane_width = "17"
-        line_width = "4"
-    else:
-        lane = "#127B76"
-        line = "#EFFFF8"
-        opacity = "0.72"
-        lane_width = "17"
-        line_width = "4"
-
-    return svg_document(
-        f"""  <path d="{path_d}" stroke="{lane}" stroke-opacity="{opacity}" stroke-width="{lane_width}" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="{path_d}" stroke="{line}" stroke-opacity="0.74" stroke-width="{line_width}" stroke-linecap="round" stroke-linejoin="round"/>"""
-    )
-
-
-def inner_field_svg(path_d: str, appearance: str) -> str:
-    if appearance == "dark":
-        fill = "#143842"
-        stroke = "#315E61"
-        opacity = "0.98"
-        stroke_width = "18"
-    elif appearance == "tinted":
-        fill = "#D5DDDD"
-        stroke = "#EEF4F4"
-        opacity = "0.96"
-        stroke_width = "48"
-    else:
-        fill = "#ABDCCB"
-        stroke = "#E6FFF5"
-        opacity = "0.94"
-        stroke_width = "48"
-
-    return svg_document(
-        f"""  <path d="{path_d}" fill="{fill}" fill-opacity="{opacity}" stroke="{fill}" stroke-opacity="{opacity}" stroke-width="{stroke_width}" stroke-linejoin="round"/>
-  <path d="{path_d}" fill="none" stroke="{stroke}" stroke-opacity="0.32" stroke-width="8" stroke-linejoin="round"/>"""
-    )
-
-
-def route_glint_svg(path_d: str, appearance: str) -> str:
-    opacity = "0.72" if appearance != "dark" else "0.34"
-    return svg_document(
-        f"""  <path d="{path_d}" stroke="#FFFFFF" stroke-opacity="{opacity}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(-9 -12)"/>"""
-    )
-
-
-def icon_json() -> dict[str, Any]:
+def icon_json(fill: str) -> dict[str, Any]:
     return {
-        "fill": "system-dark",
+        "fill": {
+            "automatic-gradient": fill,
+        },
         "groups": [
             {
-                "name": "Laps Icon",
+                "name": "Circuit",
                 "shadow": {
-                    "kind": "layer-color",
-                    "opacity": 0.34,
+                    "kind": "neutral",
+                    "opacity": 0.4,
                 },
-                "specular": False,
+                "specular": True,
                 "translucency": {
-                    "enabled": False,
-                    "value": 0,
+                    "enabled": True,
+                    "value": 0.45,
                 },
                 "blur-material": None,
                 "layers": [
                     {
-                        "name": "Route Glint",
-                        "glass": False,
-                        "hidden": False,
-                        "image-name-specializations": [
-                            {"value": "05-route-glint.svg"},
-                            {"appearance": "dark", "value": "05-route-glint-dark.svg"},
-                            {"appearance": "tinted", "value": "05-route-glint-tinted.svg"},
-                        ],
-                        "position": {"scale": 1, "translation-in-points": [0, 0]},
-                    },
-                    {
-                        "name": "Route Lane",
-                        "glass": False,
-                        "hidden": False,
-                        "image-name-specializations": [
-                            {"value": "04-route-lane.svg"},
-                            {"appearance": "dark", "value": "04-route-lane-dark.svg"},
-                            {"appearance": "tinted", "value": "04-route-lane-tinted.svg"},
-                        ],
-                        "position": {"scale": 1, "translation-in-points": [0, 0]},
-                    },
-                    {
-                        "name": "Inner Field",
-                        "glass": False,
-                        "hidden": False,
-                        "image-name-specializations": [
-                            {"value": "03-inner-field.svg"},
-                            {"appearance": "dark", "value": "03-inner-field-dark.svg"},
-                            {"appearance": "tinted", "value": "03-inner-field-tinted.svg"},
-                        ],
-                        "position": {"scale": 1, "translation-in-points": [0, 0]},
-                    },
-                    {
                         "name": "Measured Loop",
-                        "glass": False,
+                        "glass": True,
                         "hidden": False,
                         "image-name-specializations": [
-                            {"value": "02-route-base.svg"},
-                            {"appearance": "dark", "value": "02-route-base-dark.svg"},
-                            {"appearance": "tinted", "value": "02-route-base-tinted.svg"},
+                            {"value": CIRCUIT_SVG_NAME},
                         ],
                         "position": {"scale": 1, "translation-in-points": [0, 0]},
-                    },
+                    }
                 ],
             }
         ],
@@ -294,19 +173,13 @@ def icon_json() -> dict[str, Any]:
     }
 
 
-def write_icon_document(output: Path, path_d: str) -> None:
+def write_icon_document(output: Path, path_d: str, fill: str) -> None:
     if output.exists():
         shutil.rmtree(output)
     assets = output / "Assets"
     assets.mkdir(parents=True)
-
-    for appearance, suffix in [("default", ""), ("dark", "-dark"), ("tinted", "-tinted")]:
-        (assets / f"02-route-base{suffix}.svg").write_text(route_base_svg(path_d, appearance), encoding="utf-8")
-        (assets / f"03-inner-field{suffix}.svg").write_text(inner_field_svg(path_d, appearance), encoding="utf-8")
-        (assets / f"04-route-lane{suffix}.svg").write_text(route_lane_svg(path_d, appearance), encoding="utf-8")
-        (assets / f"05-route-glint{suffix}.svg").write_text(route_glint_svg(path_d, appearance), encoding="utf-8")
-
-    (output / "icon.json").write_text(json.dumps(icon_json(), indent=2) + "\n", encoding="utf-8")
+    (assets / CIRCUIT_SVG_NAME).write_text(circuit_svg(path_d), encoding="utf-8")
+    (output / "icon.json").write_text(json.dumps(icon_json(fill), indent=2) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -315,27 +188,39 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--measurement-crs", default="EPSG:32115")
     parser.add_argument("--samples", type=int, default=58)
+    parser.add_argument("--ring-samples", type=int, default=160)
     parser.add_argument("--smooth-sigma", type=float, default=1.15)
     parser.add_argument("--smooth-radius", type=int, default=4)
-    parser.add_argument("--padding", type=float, default=118)
+    parser.add_argument("--padding", type=float, default=128)
     parser.add_argument("--rotate-degrees", type=float, default=-1.5)
     parser.add_argument("--offset-x", type=float, default=-2)
     parser.add_argument("--offset-y", type=float, default=-8)
+    parser.add_argument("--stroke-width", type=float, default=92)
+    parser.add_argument("--fill", default=DEFAULT_FILL)
     args = parser.parse_args()
 
     line_4326 = load_line(args.geometry)
     line_measure = transform_geometry(line_4326, "EPSG:4326", args.measurement_crs)
     coords = resample_closed(line_measure, args.samples)
     coords = circular_gaussian(coords, args.smooth_sigma, args.smooth_radius)
+    smoothed = LineString(np.vstack([coords, coords[0]]))
+    dense = np.array(
+        [
+            smoothed.interpolate(smoothed.length * index / args.ring_samples).coords[0]
+            for index in range(args.ring_samples)
+        ],
+        dtype=float,
+    )
     points = normalize_points(
-        coords,
+        dense,
         canvas=1024,
         padding=args.padding,
         rotate_degrees=args.rotate_degrees,
         optical_offset=(args.offset_x, args.offset_y),
     )
-    path_d = catmull_rom_path(points)
-    write_icon_document(args.output, path_d)
+    polygon = ring_polygon(points, half_width=args.stroke_width / 2)
+    path_d = ring_path(polygon)
+    write_icon_document(args.output, path_d, fill=args.fill)
     print(f"wrote {args.output}")
 
 

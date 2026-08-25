@@ -97,8 +97,11 @@ project-specific document at:
 Assets/AppIcon/Laps.icon
 ```
 
-The layered artwork is generated from the accepted 1 m running-line geometry,
-then compiled with the shared `apple-app-tools icon build` command:
+The foreground is a single thick circuit from the accepted 1 m running-line
+geometry. The interior is a real hole (canvas shows through). Icon Composer
+owns the canvas fill, Liquid Glass, and default / dark / clear / tinted
+appearances — those effects are not painted into the SVG. Generate and
+compile with:
 
 ```bash
 scripts/build_laps_icon.sh
