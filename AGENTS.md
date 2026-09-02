@@ -57,7 +57,7 @@ frontmost:
 - background-safe launch modes such as hidden, offscreen, or non-activating
   starts when the app supports them
 
-Host-specific exception: the `home` and `work` machines are operated as
+Host-specific exception: the `mini` and `work` machines are operated as
 headless/automation-safe environments. On those machines, agents may freely use
 Simulator, browser, Chrome, Computer Use, click coordinates, global keyboard
 input, AppleScript activation, and other focus-dependent interaction when that
@@ -103,7 +103,7 @@ app responsive, preserve cancellation or retry paths, and avoid blocking
 navigation.
 
 Inter-machine services that are part of Osamu's own workflow, including mesh
-communication across `main`, `home`, and `work`, count as app-adjacent
+communication across `main`, `mini`, and `work`, count as app-adjacent
 infrastructure. Optimize, cache, batch, or make them local-first where possible
 rather than treating their latency as an unavoidable external delay.
 
@@ -303,7 +303,7 @@ names supported by the installed Xcode/Icon Composer version.
 # Python environment policy
 
 Use this policy for any project that runs Python on Osamu's local macOS
-machines: `main`, `home`, and `work`. Python on NCAR Derecho has its own rules
+machines: `main`, `mini`, and `work`. Python on NCAR Derecho has its own rules
 at the bottom.
 
 The goal is one dependency manager and reproducible environments across
@@ -411,11 +411,11 @@ brew update && brew upgrade pixi
 Upgrading Pixi does not update project dependencies. Change a manifest and
 regenerate its lockfile deliberately when dependency updates are wanted.
 
-## Don't run `brew` over non-interactive SSH on `home`
+## Don't run `brew` over non-interactive SSH on `mini`
 
-`home` has no `~/.zprofile` doing `eval "$(brew shellenv)"`, so non-login
-shells, including `ssh home 'brew ...'`, do not see `brew` on PATH. Use the
-full path `/opt/homebrew/bin/brew` for SSH-driven brew operations on `home`,
+`mini` has no `~/.zprofile` doing `eval "$(brew shellenv)"`, so non-login
+shells, including `ssh mini 'brew ...'`, do not see `brew` on PATH. Use the
+full path `/opt/homebrew/bin/brew` for SSH-driven brew operations on `mini`,
 or fix the profile separately.
 
 ## NCAR Derecho
