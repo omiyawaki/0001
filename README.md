@@ -85,5 +85,4 @@ provider's terms before redistributing raw downloads.
 
 ## License
 
-Suggested: MIT for the code. Not yet applied; add a `LICENSE` file when this
-is made public.
+MIT for the code. See [LICENSE](LICENSE).
