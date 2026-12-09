@@ -71,7 +71,7 @@ swift run Laps
 Known limitations:
 
 - `apps/Laps/Package.swift` depends on a local shared package
-  (`apple-app-tools`, my design-system and updater helpers) by absolute path,
+  (`apple-app-tools`, the author's design-system and updater helpers) by absolute path,
   and `LapsCore/ProjectDataLocation.swift` hard-codes where the run log is
   stored. Both need editing to build elsewhere.
 - Raw imagery and LiDAR downloads are not committed (see `.gitignore`); the
